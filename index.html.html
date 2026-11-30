@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Community Impact Board | EcoScan &amp; Trade</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Theme tokens: teal and pastel tiles sampled from the EcoScan & Trade Figma prototype */
+:root{--bg:#ffffff;--surface:#fff;--text:#14262b;--muted:#55696f;--line:#d6e4e6;--ink:#0f7f74;--btn:#14857a;--onbtn:#fff;--teal:#26aa9c;--t-soft:#d4ecea;--blue-soft:#d4e5f5;--peach:#f7e4d6;--green-soft:#d3f0e9;--yellow:#f7f0d9;--track:#ffffffb3;--p-repair:#2f6fd0;--p-swap:#e8761a;--p-recycle:#16905f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a1b;--surface:#15272a;--text:#e8f2f1;--muted:#9db5b3;--line:#28403f;--ink:#5ed3c4;--btn:#5ed3c4;--onbtn:#06201c;--t-soft:#17393a;--blue-soft:#1a2f47;--peach:#3a2a1e;--green-soft:#173a2d;--yellow:#3a3517;--track:#ffffff1f;--p-repair:#6aa6ff;--p-swap:#ff9a4d;--p-recycle:#3ddc97;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1a1b;--surface:#15272a;--text:#e8f2f1;--muted:#9db5b3;--line:#28403f;--ink:#5ed3c4;--btn:#5ed3c4;--onbtn:#06201c;--t-soft:#17393a;--blue-soft:#1a2f47;--peach:#3a2a1e;--green-soft:#173a2d;--yellow:#3a3517;--track:#ffffff1f;--p-repair:#6aa6ff;--p-swap:#ff9a4d;--p-recycle:#3ddc97;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:390px;margin:0 auto;padding:14px 16px 24px}
+.brand{color:var(--ink);font-weight:800;font-size:1.05rem}
+h1{font-size:1.65rem;font-weight:800;line-height:1.2;margin:2px 0 6px}
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--muted);margin:0 0 18px}
+.badge{display:inline-flex;align-items:center;gap:4px;background:var(--t-soft);color:var(--ink);border-radius:999px;padding:2px 10px;font-size:.85rem;font-weight:600}
+.board{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.top2{display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:12px;align-items:stretch}
+#cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:740px){.board{grid-template-columns:minmax(0,1fr)}}
+.stage{background:#0d2620;border-radius:50%;aspect-ratio:1;width:100%;max-width:520px;margin:0 auto;overflow:hidden}
+canvas{width:100%;height:100%;display:block}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.hero{background:var(--t-soft);border-radius:14px;padding:16px 12px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-content:center}
+.num{font-weight:800;font-size:1.7rem;color:var(--ink);line-height:1.05}
+.lbl{color:var(--muted);font-size:.85rem}
+.tile{border-radius:12px;padding:8px 10px 10px;font-size:.9rem}
+.tile .top{display:flex;justify-content:space-between;font-weight:600}
+.bar{height:10px;border-radius:6px;background:var(--track);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:6px;transition:width .4s}
+.summary{margin:12px 0 0;font-size:.88rem}
+.tip{background:var(--yellow);border-radius:12px;padding:10px 12px;font-size:.9rem;margin:12px 0 0}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer}
+button.primary{background:var(--btn);border-color:var(--btn);color:var(--onbtn);grid-column:1/-1}
+button[aria-pressed="true"]{border-color:var(--btn);box-shadow:inset 0 0 0 1px var(--btn)}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.fallback{background:var(--t-soft);border-radius:14px;padding:16px;color:var(--muted)}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">EcoScan &amp; Trade</div>
+  <h1>Community Impact Board</h1>
+  <p class="who"><span id="org"></span><span class="badge">✓ Verified records</span></p>
+  <div class="board">
+    <div class="top2">
+      <div class="ringcol">
+      <div id="stage" class="stage"><canvas id="cv" role="img" aria-label="Animated ring of particles. Each particle is one verified action. Blue is repair, orange is swap, green is recycle."></canvas></div>
+      <div id="fallback" class="fallback hidden"></div>
+      </div>
+      <div class="hero">
+        <div><div class="num" id="co2">0</div><div class="lbl">kg CO₂e saved</div></div>
+        <div><div class="num" id="items">0</div><div class="lbl">items diverted</div></div>
+      </div>
+    </div>
+    <section class="panel" aria-label="Community totals">
+      <div id="cats"></div>
+      <p class="summary" id="summary"></p>
+      <p class="tip" id="live" aria-live="polite">Sample data for demonstration. Real totals come from anonymised, verified records.</p>
+      <div class="controls">
+        <button class="primary" id="add">Add a verified action</button>
+        <button id="listen">Listen to totals</button>
+        <button id="snd" aria-pressed="false">Sound: off</button>
+        <button id="rm" aria-pressed="false">Reduce motion</button>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+const ORG = "Your local organisation"; // replace with the real organisation's name
+const CATS = {
+  repair:  {label:"Repair",  kg:6, hz:523.25, p:"--p-repair",  tile:"--blue-soft"},
+  swap:    {label:"Swap",    kg:4, hz:659.25, p:"--p-swap",    tile:"--peach"},
+  recycle: {label:"Recycle", kg:3, hz:783.99, p:"--p-recycle", tile:"--green-soft"}
+};
+const KEYS = Object.keys(CATS);
+const counts = {repair:60, swap:45, recycle:95};
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("en-MY");
+const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const rgb = h => [1,3,5].map(i => parseInt(h.substr(i,2),16)/255);
+const GL = {repair:"#5b9bff", swap:"#ff9a4d", recycle:"#3ddc97"}; // bright dot colours for the dark stage
+const readColors = () => KEYS.forEach(k => { CATS[k].rgb = rgb(GL[k]); });
+$("org").textContent = ORG;
+
+const VS = `attribute float aAng,aOff,aSeed,aBorn; attribute vec3 aCol;
+uniform float uTime,uPx; varying vec3 vCol; varying float vA;
+void main(){
+  float a = clamp((uTime-aBorn)/1.6,0.0,1.0);
+  float age = 1.0-pow(1.0-a,3.0);
+  float ang = aAng + uTime*0.12*(0.6+aSeed*0.8);
+  float r = (0.6+aOff*0.26+sin(uTime*0.8+aSeed*6.283)*0.015)*age;
+  gl_Position = vec4(cos(ang)*r, sin(ang)*r, 0.0, 1.0);
+  gl_PointSize = (5.0+aSeed*5.0)*uPx*(1.0+(1.0-age)*1.2);
+  vCol = aCol; vA = 0.7+0.3*(1.0-a);
+}`;
+const FS = `precision mediump float; varying vec3 vCol; varying float vA;
+void main(){ float d=length(gl_PointCoord-0.5); if(d>0.5) discard;
+  gl_FragColor = vec4(vCol, smoothstep(0.5,0.1,d)*vA); }`;
+
+let gl=null, prog=null, buf=null, raf=0, reduce=matchMedia("(prefers-reduced-motion: reduce)").matches, sound=false, ctx=null;
+const P = [];
+const spawn = (k, born) => P.push({k, a:Math.random()*6.2832, o:Math.random(), s:Math.random(), b:born});
+KEYS.forEach(k => { for(let i=0;i<counts[k];i++) spawn(k,-10); });
+
+function initGL(){
+  try{
+    gl = $("cv").getContext("webgl",{alpha:true,premultipliedAlpha:false});
+    if(!gl) return;
+    const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);
+      if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o;};
+    prog = gl.createProgram();
+    gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS)); gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));
+    gl.linkProgram(prog);
+    if(!gl.getProgramParameter(prog,gl.LINK_STATUS)) throw new Error("link failed");
+    gl.useProgram(prog); buf = gl.createBuffer();
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  }catch(e){ gl=null; }
+}
+function upload(){
+  if(!gl) return;
+  const d = new Float32Array(P.length*7);
+  P.forEach((q,i)=>d.set([q.a,q.o,q.s,...CATS[q.k].rgb,q.b],i*7));
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferData(gl.ARRAY_BUFFER,d,gl.DYNAMIC_DRAW);
+  [["aAng",1,0],["aOff",1,1],["aSeed",1,2],["aCol",3,3],["aBorn",1,6]].forEach(([n,sz,off])=>{
+    const l=gl.getAttribLocation(prog,n); gl.enableVertexAttribArray(l);
+    gl.vertexAttribPointer(l,sz,gl.FLOAT,false,28,off*4);
+  });
+}
+function frame(ms){
+  const cv=$("cv"), dpr=Math.min(devicePixelRatio||1,2), w=Math.round(cv.clientWidth*dpr);
+  if(cv.width!==w){cv.width=w;cv.height=w;}
+  gl.viewport(0,0,cv.width,cv.height); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniform1f(gl.getUniformLocation(prog,"uTime"),ms/1000);
+  gl.uniform1f(gl.getUniformLocation(prog,"uPx"),cv.height/260);
+  gl.drawArrays(gl.POINTS,0,P.length);
+  raf = requestAnimationFrame(frame);
+}
+function applyMotion(){
+  cancelAnimationFrame(raf);
+  const animate = gl && !reduce;
+  $("stage").classList.toggle("hidden",!animate);
+  $("fallback").classList.toggle("hidden",animate);
+  $("fallback").textContent = gl ? "Animation is off. The bars show the same totals." : "Animation isn’t available on this device. The bars show the same totals.";
+  $("rm").setAttribute("aria-pressed",reduce);
+  if(animate){ upload(); raf=requestAnimationFrame(frame); }
+}
+function render(msg){
+  const items = KEYS.reduce((s,k)=>s+counts[k],0);
+  const co2 = KEYS.reduce((s,k)=>s+counts[k]*CATS[k].kg,0);
+  const max = Math.max(...KEYS.map(k=>counts[k]));
+  $("items").textContent = fmt(items); $("co2").textContent = fmt(co2);
+  $("cats").innerHTML = KEYS.map(k=>`<div class="tile" style="background:var(${CATS[k].tile})"><div class="top"><span>${CATS[k].label}</span><span>${fmt(counts[k])}</span></div><div class="bar"><i style="width:${counts[k]/max*100}%;background:var(${CATS[k].p})"></i></div></div>`).join("");
+  $("summary").textContent = `Together, residents have diverted ${fmt(items)} items and saved ${fmt(co2)} kilograms of CO₂e: ${KEYS.map(k=>CATS[k].label.toLowerCase()+" "+fmt(counts[k])).join(", ")}.`;
+  if(msg) $("live").textContent = msg;
+}
+function chime(k){
+  if(!sound) return;
+  try{
+    ctx = ctx || new (window.AudioContext||window.webkitAudioContext)(); ctx.resume();
+    const t=ctx.currentTime;
+    [CATS[k].hz, CATS[k].hz*1.5].forEach((f,i)=>{
+      const o=ctx.createOscillator(), g=ctx.createGain(), s=t+i*0.12;
+      o.type="sine"; o.frequency.value=f;
+      g.gain.setValueAtTime(0,s); g.gain.linearRampToValueAtTime(0.12,s+0.02); g.gain.exponentialRampToValueAtTime(0.001,s+0.6);
+      o.connect(g); g.connect(ctx.destination); o.start(s); o.stop(s+0.65);
+    });
+  }catch(e){}
+}
+$("add").onclick = () => {
+  const k = KEYS[Math.floor(Math.random()*3)], c = CATS[k];
+  counts[k]++; spawn(k, performance.now()/1000);
+  if(P.length>1200) P.shift();
+  if(gl && !reduce) upload();
+  render(`New verified ${c.label.toLowerCase()} added: 1 item, ${c.kg} kg CO₂e.`);
+  chime(k);
+};
+$("listen").onclick = () => {
+  const s = $("summary").textContent;
+  if(!("speechSynthesis" in window)){ $("live").textContent = "Speech isn’t available on this device. Read the summary above instead."; return; }
+  speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(s));
+};
+$("snd").onclick = () => {
+  sound = !sound;
+  $("snd").setAttribute("aria-pressed",sound); $("snd").textContent = "Sound: " + (sound?"on":"off");
+  if(sound) chime("recycle");
+};
+$("rm").onclick = () => { reduce = !reduce; applyMotion(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{ readColors(); upload(); });
+readColors(); initGL(); applyMotion(); render();
+</script>
+</body>
+</html>
